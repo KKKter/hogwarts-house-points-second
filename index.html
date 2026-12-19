@@ -72,6 +72,8 @@ h1{font:600 clamp(34px,4vw,51px)/.95 'Cormorant Garamond',serif;color:var(--gold
 .history{margin-top:18px;background:#f2e9d8;border:2px solid #c5a66d;color:#49352b;padding:12px}
 .history h3{text-align:center;font:600 26px 'Cormorant Garamond',serif;margin:7px}
 table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;padding:9px;border-bottom:1px solid #d6c5a8}th{color:#765a3c}
+.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.top-grid .history{margin-top:0}.top-grid td:first-child,.top-grid th:first-child{width:34px;color:#8c6237}.top-grid td:last-child,.top-grid th:last-child{text-align:right;white-space:nowrap;font-weight:600}
+@media(max-width:700px){.top-grid{grid-template-columns:1fr}}
 .empty{text-align:center;padding:18px;color:#927c60}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f2e9d8;color:#49352b;padding:12px 18px;border:1px solid #c5a66d;z-index:5}
 .status{font-size:10px;text-align:center;color:#d0bea0;margin:10px 0}
@@ -122,6 +124,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;p
  <div class="field"><label>ПРИЧИНА</label><textarea id="reason" placeholder="Причина операции"></textarea></div>
  <div class="actions"><button class="submit" id="addButton" onclick="changePoints(1)">+ НАЧИСЛИТЬ</button><button class="submit remove" id="removeButton" onclick="changePoints(-1)">− СНЯТЬ</button></div>
  </div><div class="demo">Личный рейтинг учеников доступен только авторизованным преподавателям.</div></div>
+ <div class="top-grid"><div class="history"><h3>Топ Гриффиндора</h3><div style="overflow:auto"><table><thead><tr><th>#</th><th>Ученик</th><th>Баллы</th></tr></thead><tbody id="topGryff"></tbody></table></div><div id="emptyTopGryff" class="empty">Пока нет данных</div></div><div class="history"><h3>Топ Слизерина</h3><div style="overflow:auto"><table><thead><tr><th>#</th><th>Ученик</th><th>Баллы</th></tr></thead><tbody id="topSly"></tbody></table></div><div id="emptyTopSly" class="empty">Пока нет данных</div></div></div>
  <div class="history"><h3>История операций</h3><div style="overflow:auto"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Факультет</th><th>Баллы</th><th>Причина</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="emptyHistory" class="empty">Операций пока нет</div></div>
  <p class="notice" style="text-align:center;color:#d0bea0;font-size:10px">Личный рейтинг учеников не отображается на публичном табло.</p><button class="submit" onclick="logout()">ВЫЙТИ</button></div>
 </section>
@@ -315,8 +318,37 @@ async function changePoints(sign){
   document.getElementById('student').value='';document.getElementById('reason').value='';
   await loadTotals();await renderHistory();notify('Баллы обновлены и сохранены.');
 }
+async function renderTop(){
+  if(!db||!isLogged)return;
+  const totals={gryff:new Map(),sly:new Map()};
+  const page=1000;
+  for(let from=0;;from+=page){
+    const {data,error}=await db.from('point_operations').select('student_name,house,points_delta').order('created_at',{ascending:true}).range(from,from+page-1);
+    if(error){console.error(error);return;}
+    (data||[]).forEach(x=>{
+      const m=totals[x.house];if(!m)return;
+      const name=String(x.student_name||'').trim().replace(/\s+/g,' ');if(!name)return;
+      const key=name.toLowerCase();
+      const r=m.get(key)||{name,sum:0};r.sum+=Number(x.points_delta)||0;m.set(key,r);
+    });
+    if(!data||data.length<page)break;
+  }
+  fillTop('topGryff','emptyTopGryff',totals.gryff);
+  fillTop('topSly','emptyTopSly',totals.sly);
+}
+function fillTop(bodyId,emptyId,map){
+  const rows=[...map.values()].sort((a,b)=>b.sum-a.sum||a.name.localeCompare(b.name,'ru'));
+  const body=document.getElementById(bodyId);body.replaceChildren();
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    [i+1,r.name,r.sum.toLocaleString('ru-RU')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+    body.appendChild(tr);
+  });
+  document.getElementById(emptyId).style.display=rows.length?'none':'block';
+}
 async function renderHistory(){
   if(!db||!isLogged)return;
+  renderTop();
   const {data,error}=await db.from('point_operations').select('created_at,student_name,house,points_delta,reason').order('created_at',{ascending:false}).limit(40);
   if(error){console.error(error);return;}
   const body=document.getElementById('historyRows');body.replaceChildren();
