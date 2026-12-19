@@ -34,20 +34,19 @@ h1{font:600 clamp(34px,4vw,51px)/.95 'Cormorant Garamond',serif;color:var(--gold
 .gryff-panel{background:linear-gradient(115deg,#541d29ed,#27161d 76%)}
 .sly-panel{background:linear-gradient(115deg,#174b3bed,#17251f 76%)}
 .house-info{position:relative;z-index:1;text-align:center}
-.crest{display:block;width:clamp(115px,13vw,160px);height:clamp(135px,15vw,180px);object-fit:contain;margin:0 auto 9px;filter:drop-shadow(0 7px 12px #0008);background:transparent}
-.house-name{font:600 clamp(23px,2.4vw,31px)/1 'Cormorant Garamond',serif;letter-spacing:1.5px;color:#f1dfbd;margin:5px 0 7px}
-.score{font:600 clamp(42px,5vw,64px)/.95 'Cormorant Garamond',serif;color:#f5e5c4;font-variant-numeric:tabular-nums}
+.house-name{font:600 clamp(26px,2.8vw,36px)/1 'Cormorant Garamond',serif;letter-spacing:1.5px;color:#f1dfbd;margin:0 0 18px}
+.house-name:after{content:"";display:block;width:56px;height:1px;background:var(--gold);opacity:.7;margin:14px auto 0}
+.score{font:600 clamp(56px,6.4vw,92px)/.95 'Cormorant Garamond',serif;color:#f5e5c4;font-variant-numeric:tabular-nums}
 .points-label{font:italic 16px 'Cormorant Garamond',serif;color:#d5c19d;margin-top:3px}
 .vessel-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding-top:2px}
 .vessel-caption{font-size:8px;letter-spacing:2px;color:#d7c39e;margin-bottom:8px;text-align:center}
-.flask{position:relative;width:clamp(130px,15vw,175px);height:clamp(270px,42vh,340px);filter:drop-shadow(0 12px 16px #0007)}
-.flask-glass{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.flask-fill-clip{position:absolute;left:15%;right:15%;bottom:8%;height:0%;border-radius:0 0 45% 45% / 0 0 14% 14%;overflow:hidden;transition:height 1.2s cubic-bezier(.2,.8,.2,1);opacity:.92}
-.gryff-panel .flask-fill-clip{background:linear-gradient(180deg,#c75b60,#8c1f31 75%)}
-.sly-panel .flask-fill-clip{background:linear-gradient(180deg,#63bd91,#176044 75%)}
-.flask-fill-clip:before{content:"";position:absolute;top:-5px;left:-10%;width:120%;height:11px;border-radius:50%;background:#f4d6aa66;filter:blur(3px)}
-.gem-shine{position:absolute;inset:0;background:linear-gradient(90deg,#ffffff22,transparent 25%,transparent 70%,#ffffff18);pointer-events:none}
-.vessel-base{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:80%;height:8px;border:1px solid #d5b77d;border-radius:50%;opacity:.8}
+.flask{position:relative;width:clamp(130px,15vw,175px);height:clamp(270px,42vh,340px)}
+.gryff-panel .flask{filter:drop-shadow(0 10px 18px #0008) drop-shadow(0 0 22px #d0364a30)}
+.sly-panel .flask{filter:drop-shadow(0 10px 18px #0008) drop-shadow(0 0 22px #2fb07a30)}
+.flask svg{width:100%;height:100%;display:block;overflow:visible}
+.ball{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .55s cubic-bezier(.3,1.6,.5,1),opacity .25s}
+.ball.on{transform:scale(1);opacity:1}
+@media(prefers-reduced-motion:reduce){.ball{transition:none}}
 .footer{flex-shrink:0;text-align:center;color:#c9a96e;font:16px 'Cormorant Garamond',serif;padding-top:12px}
 .footer small{display:block;color:#a99476;font:8px 'Montserrat',sans-serif;letter-spacing:2px;margin-top:4px}
 .view{display:none}.view.active{display:block}
@@ -77,8 +76,8 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;p
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f2e9d8;color:#49352b;padding:12px 18px;border:1px solid #c5a66d;z-index:5}
 .status{font-size:10px;text-align:center;color:#d0bea0;margin:10px 0}
 .submit:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:850px){.page{padding:12px 16px}.house-grid{gap:14px}.house-panel{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:490px;padding:12px}.crest{width:82px;height:95px;margin-bottom:4px}.house-name{font-size:23px}.score{font-size:43px}.vessel-zone{min-height:250px}.flask{height:240px;width:125px}.vessel-caption{margin-bottom:3px}}
-@media(max-width:560px){.page{padding:10px}.topline{height:auto;min-height:48px}.brand-name{font-size:16px}.brand-sub{font-size:7px}.nav button{font-size:8px;padding:7px}.heading{margin:14px 0}.house-grid{grid-template-columns:1fr;gap:12px}.house-panel{height:370px;grid-template-columns:1fr 1fr;grid-template-rows:1fr;padding:10px 5px}.crest{width:76px;height:90px}.house-name{font-size:18px}.score{font-size:35px}.points-label{font-size:14px}.vessel-zone{min-height:0}.flask{height:265px;width:115px}.vessel-caption{font-size:7px;letter-spacing:1px}.footer{padding-bottom:8px}}
+@media(max-width:850px){.page{padding:12px 16px}.house-grid{gap:14px}.house-panel{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:470px;padding:12px}.house-name{font-size:24px;margin-bottom:12px}.score{font-size:52px}.vessel-zone{min-height:250px}.flask{height:240px;width:125px}.vessel-caption{margin-bottom:3px}}
+@media(max-width:560px){.page{padding:10px}.topline{height:auto;min-height:48px}.brand-name{font-size:16px}.brand-sub{font-size:7px}.nav button{font-size:8px;padding:7px}.heading{margin:14px 0}.house-grid{grid-template-columns:1fr;gap:12px}.house-panel{height:370px;grid-template-columns:1fr 1fr;grid-template-rows:1fr;padding:10px 5px}.house-name{font-size:19px;margin-bottom:10px}.score{font-size:44px}.points-label{font-size:14px}.vessel-zone{min-height:0}.flask{height:265px;width:115px}.vessel-caption{font-size:7px;letter-spacing:1px}.footer{padding-bottom:8px}}
 @media(max-height:700px) and (min-width:851px){.page{padding-top:8px;padding-bottom:8px}.heading{margin:5px 0 8px}.house-panel{height:clamp(350px,60vh,420px)}.flask{height:clamp(240px,39vh,290px)}.footer{padding-top:5px}}
 </style>
 </head>
@@ -93,23 +92,15 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;p
  <section class="house-grid">
   <article class="house-panel gryff-panel">
    <div class="house-info">
-    <img class="crest" src="https://png.klev.club/uploads/posts/2024-06/png-klev-club-ksm8-p-gerbi-fakultetov-khogvartsa-png-22.png" alt="Герб Гриффиндора" loading="eager">
     <div class="house-name">ГРИФФИНДОР</div><div class="score" id="gryffScore">0</div><div class="points-label">баллов</div>
    </div>
-   <div class="vessel-zone"><div class="vessel-caption">РУБИНЫ ФАКУЛЬТЕТА</div><div class="flask">
-    <svg class="flask-glass" viewBox="0 0 180 360" aria-hidden="true"><defs><linearGradient id="glass" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><path d="M67 8H113V94L145 139Q153 151 153 169V321Q153 345 129 345H51Q27 345 27 321V169Q27 151 35 139L67 94Z" fill="url(#glass)" stroke="#e2c58d" stroke-width="3"/><path d="M67 8H113V94L145 139" fill="none" stroke="#f7e7c8" stroke-width="2" opacity=".7"/><path d="M42 163Q90 150 138 163" fill="none" stroke="#f4e3c2" stroke-width="1" opacity=".4"/><path d="M41 178V314Q41 331 58 331" fill="none" stroke="#fff" stroke-width="5" opacity=".16" stroke-linecap="round"/><path d="M61 8H119" stroke="#e2c58d" stroke-width="5" stroke-linecap="round"/><path d="M55 350H125" stroke="#e2c58d" stroke-width="2" opacity=".8"/></svg>
-    <div class="flask-fill-clip" id="gryffFill"></div><div class="gem-shine"></div><div class="vessel-base"></div>
-   </div></div>
+   <div class="vessel-zone"><div class="vessel-caption">РУБИНЫ ФАКУЛЬТЕТА</div><div class="flask" id="gryffFlask"></div></div>
   </article>
   <article class="house-panel sly-panel">
    <div class="house-info">
-    <img class="crest" src="https://www.pngfind.com/pngs/m/678-6789725_slytherin-house-garr-potter-hogwarts-school-of-witchcraft.png" alt="Герб Слизерина" loading="eager">
     <div class="house-name">СЛИЗЕРИН</div><div class="score" id="slyScore">0</div><div class="points-label">баллов</div>
    </div>
-   <div class="vessel-zone"><div class="vessel-caption">ИЗУМРУДЫ ФАКУЛЬТЕТА</div><div class="flask">
-    <svg class="flask-glass" viewBox="0 0 180 360" aria-hidden="true"><defs><linearGradient id="glass2" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><path d="M67 8H113V94L145 139Q153 151 153 169V321Q153 345 129 345H51Q27 345 27 321V169Q27 151 35 139L67 94Z" fill="url(#glass2)" stroke="#e2c58d" stroke-width="3"/><path d="M67 8H113V94L145 139" fill="none" stroke="#f7e7c8" stroke-width="2" opacity=".7"/><path d="M42 163Q90 150 138 163" fill="none" stroke="#f4e3c2" stroke-width="1" opacity=".4"/><path d="M41 178V314Q41 331 58 331" fill="none" stroke="#fff" stroke-width="5" opacity=".16" stroke-linecap="round"/><path d="M61 8H119" stroke="#e2c58d" stroke-width="5" stroke-linecap="round"/><path d="M55 350H125" stroke="#e2c58d" stroke-width="2" opacity=".8"/></svg>
-    <div class="flask-fill-clip" id="slyFill"></div><div class="gem-shine"></div><div class="vessel-base"></div>
-   </div></div>
+   <div class="vessel-zone"><div class="vessel-caption">ИЗУМРУДЫ ФАКУЛЬТЕТА</div><div class="flask" id="slyFlask"></div></div>
   </article>
  </section>
  <div class="footer">Каждый балл приближает к победе<small>HOGWARTS · HOUSE POINTS CUP</small></div>
@@ -147,6 +138,117 @@ const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON
 let isLogged = false;
 let currentUser = null;
 let pollTimer = null;
+
+
+/* ---------- Колбы и шарики ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const FLASK_CX=100, FLASK_CY=278, FLASK_R=86;           // круглое дно колбы
+const BALL_R=8.5;
+const PALETTES={
+  gryff:{light:['#ffb9bd','#ff9aa1','#ffc9c2'],mid:['#e23b4d','#d02a3f','#c4203a'],dark:['#5c0a1a','#6e0f20','#4f0816'],tint:'#d0364a'},
+  sly:{light:['#b9ffdc','#9af5cb','#c9ffe6'],mid:['#2fbf83','#27b078','#35c78b'],dark:['#06382a','#0a4632','#053022'],tint:'#2fb07a'}
+};
+const flasks={};
+function el(tag,attrs,parent){
+  const e=document.createElementNS(SVGNS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(e);return e;
+}
+function ballSpots(){
+  // гексагональная упаковка внутри круглого дна; сортируем снизу вверх, от центра к краям
+  const inner=FLASK_R-6-BALL_R, dx=BALL_R*2, dy=BALL_R*Math.sqrt(3);
+  const rows=[];
+  for(let r=0,y=FLASK_CY+inner;y>=FLASK_CY-inner;r++,y-=dy){
+    const row=[];
+    const off=(r%2)*BALL_R;
+    for(let x=FLASK_CX-inner-dx;x<=FLASK_CX+inner+dx;x+=dx){
+      const px=x+off;
+      if(Math.hypot(px-FLASK_CX,y-FLASK_CY)<=inner)row.push({x:px,y});
+    }
+    row.sort((a,b)=>Math.abs(a.x-FLASK_CX)-Math.abs(b.x-FLASK_CX));
+    rows.push(row);
+  }
+  return rows.flat();
+}
+function buildFlask(host,key){
+  const pal=PALETTES[key], id=key+'-';
+  const svg=el('svg',{viewBox:'0 0 200 390','aria-hidden':'true'},host);
+  const defs=el('defs',{},svg);
+
+  // градиенты шариков (три оттенка для живости)
+  for(let i=0;i<3;i++){
+    const g=el('radialGradient',{id:id+'ball'+i,cx:'.34',cy:'.3',r:'.8'},defs);
+    el('stop',{offset:'0','stop-color':pal.light[i]},g);
+    el('stop',{offset:'.38','stop-color':pal.mid[i]},g);
+    el('stop',{offset:'1','stop-color':pal.dark[i]},g);
+  }
+  const glass=el('linearGradient',{id:id+'glass',x1:'0',x2:'1'},defs);
+  [['0','.5'],['.16','.1'],['.5','.03'],['.82','.06'],['1','.38']].forEach(([o,a])=>el('stop',{offset:o,'stop-color':'#fff','stop-opacity':a},glass));
+  const cork=el('linearGradient',{id:id+'cork',x1:'0',x2:'1'},defs);
+  [['0','#6b4423'],['.35','#b98550'],['1','#6b4423']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},cork));
+  const glow=el('radialGradient',{id:id+'glow',cx:'.5',cy:'.55',r:'.6'},defs);
+  el('stop',{offset:'0','stop-color':pal.tint,'stop-opacity':'.28'},glow);
+  el('stop',{offset:'1','stop-color':pal.tint,'stop-opacity':'.03'},glow);
+
+  const outline='M80 46V194.3A86 86 0 1 0 120 194.3V46Z';
+  const inline_='M85 46V196A81 81 0 1 0 115 196V46Z';
+  const clip=el('clipPath',{id:id+'clip'},defs);
+  el('path',{d:inline_},clip);
+
+  // тень под колбой
+  el('ellipse',{cx:100,cy:372,rx:70,ry:7,fill:'#000','fill-opacity':'.35'},svg);
+  // задняя стенка стекла
+  el('path',{d:outline,fill:'url(#'+id+'glow)'},svg);
+
+  // шарики
+  const layer=el('g',{'clip-path':'url(#'+id+'clip)'},svg);
+  const spots=ballSpots(), balls=[];
+  spots.forEach((p,i)=>{
+    const jx=(Math.sin(i*12.9898)*43758.5453%1)*1.2-.6, jy=(Math.sin(i*78.233)*12345.678%1)*.8-.4;
+    const outer=el('g',{transform:`translate(${(p.x+jx).toFixed(1)} ${(p.y+jy).toFixed(1)})`},layer);
+    const b=el('g',{class:'ball'},outer);
+    el('circle',{r:BALL_R-.4,fill:'url(#'+id+'ball'+(i%3)+')'},b);
+    el('circle',{r:BALL_R-.4,fill:'none',stroke:'#000','stroke-opacity':'.22','stroke-width':'.7'},b);
+    el('ellipse',{cx:-BALL_R*.32,cy:-BALL_R*.4,rx:BALL_R*.3,ry:BALL_R*.17,fill:'#fff','fill-opacity':'.8',transform:'rotate(-35 '+(-BALL_R*.32)+' '+(-BALL_R*.4)+')'},b);
+    el('circle',{cx:BALL_R*.35,cy:BALL_R*.4,r:BALL_R*.16,fill:'#fff','fill-opacity':'.22'},b);
+    balls.push(b);
+  });
+
+  // стекло поверх шариков
+  el('path',{d:outline,fill:'url(#'+id+'glass)',stroke:'#e6cb92','stroke-width':'2.6','stroke-linejoin':'round'},svg);
+  el('path',{d:inline_,fill:'none',stroke:'#fff','stroke-opacity':'.18','stroke-width':'1'},svg);
+  // блики
+  el('path',{d:'M91 56V186',stroke:'#fff','stroke-opacity':'.45','stroke-width':'3.5','stroke-linecap':'round',fill:'none'},svg);
+  el('path',{d:'M30 262Q30 222 58 204',stroke:'#fff','stroke-opacity':'.5','stroke-width':'5','stroke-linecap':'round',fill:'none'},svg);
+  el('path',{d:'M36 300Q44 336 76 350',stroke:'#fff','stroke-opacity':'.2','stroke-width':'3','stroke-linecap':'round',fill:'none'},svg);
+  el('path',{d:'M171 270Q170 304 150 328',stroke:'#fff','stroke-opacity':'.28','stroke-width':'3','stroke-linecap':'round',fill:'none'},svg);
+  // золотая горловина с кольцом
+  el('rect',{x:73,y:36,width:54,height:11,rx:5.5,fill:'#d9b873',stroke:'#8d6a33','stroke-width':'1'},svg);
+  el('rect',{x:77,y:38,width:46,height:2.5,rx:1.2,fill:'#fff','fill-opacity':'.55'},svg);
+  el('rect',{x:78,y:150,width:44,height:5,rx:2.5,fill:'#d9b873','fill-opacity':'.85'},svg);
+  // пробка
+  el('path',{d:'M82 36L84 12Q84 7 90 7H110Q116 7 116 12L118 36Z',fill:'url(#'+id+'cork)',stroke:'#4a2d14','stroke-width':'1'},svg);
+  [[92,16],[104,22],[98,29],[109,14]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:1.1,fill:'#4a2d14','fill-opacity':'.45'},svg));
+
+  flasks[key]={balls,total:balls.length,shown:0};
+}
+function setBalls(key,share){
+  const f=flasks[key];if(!f)return;
+  let n=Math.round(share*f.total*0.92);
+  if(share>0)n=Math.max(n,1);
+  n=Math.min(n,f.total);
+  if(n===f.shown)return;
+  const adding=n>f.shown;
+  f.balls.forEach((b,i)=>{
+    const on=i<n;
+    if(on===b.classList.contains('on'))return;
+    b.style.transitionDelay=(adding?(i-f.shown)*14:(f.shown-i)*8)+'ms';
+    b.classList.toggle('on',on);
+  });
+  f.shown=n;
+}
+buildFlask(document.getElementById('gryffFlask'),'gryff');
+buildFlask(document.getElementById('slyFlask'),'sly');
 
 function show(which){
   ['board','login','admin'].forEach(v=>document.getElementById(v+'View').classList.toggle('active',v===which));
@@ -194,8 +296,8 @@ function render(gryff,sly){
   document.getElementById('gryffScore').textContent=gryff.toLocaleString('ru-RU');
   document.getElementById('slyScore').textContent=sly.toLocaleString('ru-RU');
   const max=Math.max(gryff,sly,1);
-  document.getElementById('gryffFill').style.height=(gryff/max*82)+'%';
-  document.getElementById('slyFill').style.height=(sly/max*82)+'%';
+  setBalls('gryff',gryff/max);
+  setBalls('sly',sly/max);
 }
 async function changePoints(sign){
   if(!isLogged||!db){notify('Сначала войдите в учительскую.');return;}
