@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100e19">
+<title>Кубок факультетов — Хогвартс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#c9a96e;--gold-light:#ead5a9;--cream:#f4e8cf;--muted:#bca98b;--red:#812936;--green:#1d5742}
+html,body{margin:0;min-height:100%;font-family:'Montserrat',sans-serif;color:var(--cream)}
+body{min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 50% -10%,#69443a 0%,transparent 48%),linear-gradient(120deg,#100e19,#321a23 52%,#100e19)}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.page{min-height:100vh;max-width:1500px;margin:auto;padding:16px 34px 14px;display:flex;flex-direction:column}
+.topline{height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9a96e55;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;color:var(--gold-light)}
+.brand-mark{font:32px 'Cormorant Garamond',serif}
+.brand-name{font:600 19px 'Cormorant Garamond',serif;letter-spacing:3px}
+.brand-sub{font-size:8px;letter-spacing:2.5px;color:var(--muted);margin-top:1px}
+.nav{display:flex;gap:8px}.nav button{padding:8px 13px;border:1px solid #c9a96e77;border-radius:3px;background:#20161c;color:var(--gold-light);font-size:9px;letter-spacing:1px}
+.nav button:hover,.nav button.active{background:var(--gold);color:#25191a}
+.board{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.heading{text-align:center;margin:10px 0 16px;flex-shrink:0}
+.kicker{font-size:9px;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+h1{font:600 clamp(34px,4vw,51px)/.95 'Cormorant Garamond',serif;color:var(--gold-light);margin:7px 0 4px}
+.tagline{font:italic 16px 'Cormorant Garamond',serif;color:#d0bea0}
+.house-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch;width:100%}
+.house-panel{position:relative;min-width:0;height:clamp(390px,58vh,500px);border:1px solid #c9a96e88;border-radius:5px;padding:17px 22px 15px;display:grid;grid-template-columns:minmax(155px,.82fr) minmax(180px,1fr);align-items:center;gap:10px;overflow:hidden;box-shadow:0 18px 55px #0007}
+.house-panel:before{content:"";position:absolute;inset:6px;border:1px solid #e8cf9e35;pointer-events:none}
+.gryff-panel{background:linear-gradient(115deg,#541d29ed,#27161d 76%)}
+.sly-panel{background:linear-gradient(115deg,#174b3bed,#17251f 76%)}
+.house-info{position:relative;z-index:1;text-align:center}
+.crest{display:block;width:clamp(115px,13vw,160px);height:clamp(135px,15vw,180px);object-fit:contain;margin:0 auto 9px;filter:drop-shadow(0 7px 12px #0008);background:transparent}
+.house-name{font:600 clamp(23px,2.4vw,31px)/1 'Cormorant Garamond',serif;letter-spacing:1.5px;color:#f1dfbd;margin:5px 0 7px}
+.score{font:600 clamp(42px,5vw,64px)/.95 'Cormorant Garamond',serif;color:#f5e5c4;font-variant-numeric:tabular-nums}
+.points-label{font:italic 16px 'Cormorant Garamond',serif;color:#d5c19d;margin-top:3px}
+.vessel-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding-top:2px}
+.vessel-caption{font-size:8px;letter-spacing:2px;color:#d7c39e;margin-bottom:8px;text-align:center}
+.flask{position:relative;width:clamp(130px,15vw,175px);height:clamp(270px,42vh,340px);filter:drop-shadow(0 12px 16px #0007)}
+.flask-glass{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flask-fill-clip{position:absolute;left:15%;right:15%;bottom:8%;height:0%;border-radius:0 0 45% 45% / 0 0 14% 14%;overflow:hidden;transition:height 1.2s cubic-bezier(.2,.8,.2,1);opacity:.92}
+.gryff-panel .flask-fill-clip{background:linear-gradient(180deg,#c75b60,#8c1f31 75%)}
+.sly-panel .flask-fill-clip{background:linear-gradient(180deg,#63bd91,#176044 75%)}
+.flask-fill-clip:before{content:"";position:absolute;top:-5px;left:-10%;width:120%;height:11px;border-radius:50%;background:#f4d6aa66;filter:blur(3px)}
+.gem-shine{position:absolute;inset:0;background:linear-gradient(90deg,#ffffff22,transparent 25%,transparent 70%,#ffffff18);pointer-events:none}
+.vessel-base{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:80%;height:8px;border:1px solid #d5b77d;border-radius:50%;opacity:.8}
+.footer{flex-shrink:0;text-align:center;color:#c9a96e;font:16px 'Cormorant Garamond',serif;padding-top:12px}
+.footer small{display:block;color:#a99476;font:8px 'Montserrat',sans-serif;letter-spacing:2px;margin-top:4px}
+.view{display:none}.view.active{display:block}
+.admin-wrap{max-width:760px;margin:30px auto}
+.card{background:#f2e9d8;border:2px solid #c5a66d;border-radius:5px;padding:12px;color:#49352b;box-shadow:0 20px 70px #0008}
+.form-head{text-align:center;padding:15px 10px 8px}
+.form-head .star{font-size:27px;color:#a27c43}
+.form-head h2{font:600 34px 'Cormorant Garamond',serif;margin:5px 0}
+.form-head p{font-size:12px;line-height:1.7;color:#786454;margin:0}
+.form-body{padding:15px 18px 20px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.field label{font-size:10px;letter-spacing:1.3px;color:#765a3c;font-weight:600}
+.field input,.field textarea{padding:12px;border:1px solid #c5a66d;background:#fffaf0;color:#49352b;border-radius:3px}
+.field textarea{min-height:65px;resize:vertical}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice label{padding:12px;text-align:center;border:1px solid #c5a66d;cursor:pointer}
+.choice input{accent-color:#8c6237}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.submit{padding:13px;border:1px solid #9a794b;background:linear-gradient(135deg,#7d2632,#54202a);color:#f7e8cb;font-size:10px;letter-spacing:1px}
+.submit.remove{background:linear-gradient(135deg,#315b48,#183b30)}
+.demo{padding:10px 12px;margin:0 14px 14px;background:#e8dcc5;color:#765a3c;font-size:10px;line-height:1.6}
+.login{max-width:420px;margin:55px auto}.login .form-body{padding:15px 22px 22px}
+.history{margin-top:18px;background:#f2e9d8;border:2px solid #c5a66d;color:#49352b;padding:12px}
+.history h3{text-align:center;font:600 26px 'Cormorant Garamond',serif;margin:7px}
+table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;padding:9px;border-bottom:1px solid #d6c5a8}th{color:#765a3c}
+.empty{text-align:center;padding:18px;color:#927c60}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f2e9d8;color:#49352b;padding:12px 18px;border:1px solid #c5a66d;z-index:5}
+.status{font-size:10px;text-align:center;color:#d0bea0;margin:10px 0}
+.submit:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:850px){.page{padding:12px 16px}.house-grid{gap:14px}.house-panel{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:490px;padding:12px}.crest{width:82px;height:95px;margin-bottom:4px}.house-name{font-size:23px}.score{font-size:43px}.vessel-zone{min-height:250px}.flask{height:240px;width:125px}.vessel-caption{margin-bottom:3px}}
+@media(max-width:560px){.page{padding:10px}.topline{height:auto;min-height:48px}.brand-name{font-size:16px}.brand-sub{font-size:7px}.nav button{font-size:8px;padding:7px}.heading{margin:14px 0}.house-grid{grid-template-columns:1fr;gap:12px}.house-panel{height:370px;grid-template-columns:1fr 1fr;grid-template-rows:1fr;padding:10px 5px}.crest{width:76px;height:90px}.house-name{font-size:18px}.score{font-size:35px}.points-label{font-size:14px}.vessel-zone{min-height:0}.flask{height:265px;width:115px}.vessel-caption{font-size:7px;letter-spacing:1px}.footer{padding-bottom:8px}}
+@media(max-height:700px) and (min-width:851px){.page{padding-top:8px;padding-bottom:8px}.heading{margin:5px 0 8px}.house-panel{height:clamp(350px,60vh,420px)}.flask{height:clamp(240px,39vh,290px)}.footer{padding-top:5px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topline">
+ <div class="brand"><div class="brand-mark">✧</div><div><div class="brand-name">HOGWARTS</div><div class="brand-sub">HOUSE POINTS CUP</div></div></div>
+ <nav class="nav"><button id="boardBtn" class="active" onclick="show('board')">ТАБЛО</button><button id="teacherBtn" onclick="showTeacher()">ДЛЯ УЧИТЕЛЕЙ</button></nav>
+</header>
+<main id="boardView" class="view active board">
+ <div class="heading"><div class="kicker">Школа чародейства и волшебства</div><h1>Кубок факультетов</h1><div class="tagline">Пусть победит достойнейший</div></div>
+ <section class="house-grid">
+  <article class="house-panel gryff-panel">
+   <div class="house-info">
+    <img class="crest" src="https://png.klev.club/uploads/posts/2024-06/png-klev-club-ksm8-p-gerbi-fakultetov-khogvartsa-png-22.png" alt="Герб Гриффиндора" loading="eager">
+    <div class="house-name">ГРИФФИНДОР</div><div class="score" id="gryffScore">0</div><div class="points-label">баллов</div>
+   </div>
+   <div class="vessel-zone"><div class="vessel-caption">РУБИНЫ ФАКУЛЬТЕТА</div><div class="flask">
+    <svg class="flask-glass" viewBox="0 0 180 360" aria-hidden="true"><defs><linearGradient id="glass" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><path d="M67 8H113V94L145 139Q153 151 153 169V321Q153 345 129 345H51Q27 345 27 321V169Q27 151 35 139L67 94Z" fill="url(#glass)" stroke="#e2c58d" stroke-width="3"/><path d="M67 8H113V94L145 139" fill="none" stroke="#f7e7c8" stroke-width="2" opacity=".7"/><path d="M42 163Q90 150 138 163" fill="none" stroke="#f4e3c2" stroke-width="1" opacity=".4"/><path d="M41 178V314Q41 331 58 331" fill="none" stroke="#fff" stroke-width="5" opacity=".16" stroke-linecap="round"/><path d="M61 8H119" stroke="#e2c58d" stroke-width="5" stroke-linecap="round"/><path d="M55 350H125" stroke="#e2c58d" stroke-width="2" opacity=".8"/></svg>
+    <div class="flask-fill-clip" id="gryffFill"></div><div class="gem-shine"></div><div class="vessel-base"></div>
+   </div></div>
+  </article>
+  <article class="house-panel sly-panel">
+   <div class="house-info">
+    <img class="crest" src="https://www.pngfind.com/pngs/m/678-6789725_slytherin-house-garr-potter-hogwarts-school-of-witchcraft.png" alt="Герб Слизерина" loading="eager">
+    <div class="house-name">СЛИЗЕРИН</div><div class="score" id="slyScore">0</div><div class="points-label">баллов</div>
+   </div>
+   <div class="vessel-zone"><div class="vessel-caption">ИЗУМРУДЫ ФАКУЛЬТЕТА</div><div class="flask">
+    <svg class="flask-glass" viewBox="0 0 180 360" aria-hidden="true"><defs><linearGradient id="glass2" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".18" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><path d="M67 8H113V94L145 139Q153 151 153 169V321Q153 345 129 345H51Q27 345 27 321V169Q27 151 35 139L67 94Z" fill="url(#glass2)" stroke="#e2c58d" stroke-width="3"/><path d="M67 8H113V94L145 139" fill="none" stroke="#f7e7c8" stroke-width="2" opacity=".7"/><path d="M42 163Q90 150 138 163" fill="none" stroke="#f4e3c2" stroke-width="1" opacity=".4"/><path d="M41 178V314Q41 331 58 331" fill="none" stroke="#fff" stroke-width="5" opacity=".16" stroke-linecap="round"/><path d="M61 8H119" stroke="#e2c58d" stroke-width="5" stroke-linecap="round"/><path d="M55 350H125" stroke="#e2c58d" stroke-width="2" opacity=".8"/></svg>
+    <div class="flask-fill-clip" id="slyFill"></div><div class="gem-shine"></div><div class="vessel-base"></div>
+   </div></div>
+  </article>
+ </section>
+ <div class="footer">Каждый балл приближает к победе<small>HOGWARTS · HOUSE POINTS CUP</small></div>
+</main>
+
+<section id="loginView" class="view">
+ <div class="admin-wrap"><div class="card login"><div class="form-head"><div class="star">✦</div><h2>Учительская</h2><p>Войдите под своей учётной записью преподавателя.</p></div><div class="form-body">
+ <div class="field"><label>ЭЛЕКТРОННАЯ ПОЧТА</label><input id="email" type="email" autocomplete="username" placeholder="teacher@example.com"></div>
+ <div class="field"><label>ПАРОЛЬ</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль"></div>
+ <button class="submit" id="loginButton" onclick="loginTeacher()">ВОЙТИ</button><div id="loginStatus" class="status"></div>
+ </div><div class="demo">Доступ выдаёт администратор школы. Самостоятельная регистрация отключена.</div></div></div>
+</section>
+
+<section id="adminView" class="view">
+ <div class="admin-wrap"><div class="card"><div class="form-head"><div class="star">✦</div><h2>Панель преподавателя</h2><p>Начисление и снятие баллов ученикам факультетов.</p></div><div class="form-body">
+ <div class="field"><label>ФИО УЧЕНИКА</label><input id="student" placeholder="Фамилия и имя"></div>
+ <div class="field"><label>ФАКУЛЬТЕТ</label><div class="choice"><label><input type="radio" name="house" value="gryff" checked> Гриффиндор</label><label><input type="radio" name="house" value="sly"> Слизерин</label></div></div>
+ <div class="field"><label>КОЛИЧЕСТВО БАЛЛОВ</label><input id="points" type="number" min="1" step="1" value="10"></div>
+ <div class="field"><label>ПРИЧИНА</label><textarea id="reason" placeholder="Причина операции"></textarea></div>
+ <div class="actions"><button class="submit" id="addButton" onclick="changePoints(1)">+ НАЧИСЛИТЬ</button><button class="submit remove" id="removeButton" onclick="changePoints(-1)">− СНЯТЬ</button></div>
+ </div><div class="demo">Личный рейтинг учеников доступен только авторизованным преподавателям.</div></div>
+ <div class="history"><h3>История операций</h3><div style="overflow:auto"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Факультет</th><th>Баллы</th><th>Причина</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="emptyHistory" class="empty">Операций пока нет</div></div>
+ <p class="notice" style="text-align:center;color:#d0bea0;font-size:10px">Личный рейтинг учеников не отображается на публичном табло.</p><button class="submit" onclick="logout()">ВЫЙТИ</button></div>
+</section>
+</div>
+<script>
+/*
+  ВСТАВЬ СЮДА Project URL и anon/public key из Supabase.
+  Никогда не вставляй сюда service_role/secret key.
+*/
+const SUPABASE_URL = "https://xakxwpuoqmcixdwurpkw.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-YV-OlGr9-w1HjTvqvRUzA_ZqfM1mXH";
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("ВСТАВЬ_") && !SUPABASE_ANON_KEY.includes("ВСТАВЬ_");
+const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let isLogged = false;
+let currentUser = null;
+let pollTimer = null;
+
+function show(which){
+  ['board','login','admin'].forEach(v=>document.getElementById(v+'View').classList.toggle('active',v===which));
+  document.getElementById('boardBtn').classList.toggle('active',which==='board');
+  document.getElementById('teacherBtn').classList.toggle('active',which!=='board');
+}
+function showTeacher(){ show(isLogged ? 'admin' : 'login'); }
+function notify(message){
+  const e=document.createElement('div');e.className='toast';e.textContent=message;
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2600);
+}
+function setLoginStatus(message){document.getElementById('loginStatus').textContent=message;}
+function setBusy(busy){
+  ['loginButton','addButton','removeButton'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=busy;});
+}
+async function loginTeacher(){
+  if(!db){setLoginStatus('Сначала настройте подключение Supabase в файле index.html.');return;}
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||!password){setLoginStatus('Введите почту и пароль.');return;}
+  setBusy(true);setLoginStatus('Проверяем данные…');
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){setLoginStatus('Не удалось войти: проверьте почту и пароль.');setBusy(false);return;}
+  const {data:teacher,error:teacherError}=await db.from('teachers').select('user_id').eq('user_id',data.user.id).maybeSingle();
+  if(teacherError||!teacher){
+    await db.auth.signOut();
+    setLoginStatus('У этой учётной записи нет прав преподавателя.');
+    setBusy(false);return;
+  }
+  currentUser=data.user;isLogged=true;setLoginStatus('');show('admin');
+  await renderHistory();setBusy(false);
+}
+async function logout(){
+  if(db) await db.auth.signOut();
+  isLogged=false;currentUser=null;show('board');document.getElementById('password').value='';
+}
+async function loadTotals(){
+  if(!db)return;
+  const {data,error}=await db.rpc('house_totals');
+  if(error){console.error(error);return;}
+  if(data&&data.length)render(data[0].gryff,data[0].sly);
+}
+function render(gryff,sly){
+  gryff=Number(gryff||0);sly=Number(sly||0);
+  document.getElementById('gryffScore').textContent=gryff.toLocaleString('ru-RU');
+  document.getElementById('slyScore').textContent=sly.toLocaleString('ru-RU');
+  const max=Math.max(gryff,sly,1);
+  document.getElementById('gryffFill').style.height=(gryff/max*82)+'%';
+  document.getElementById('slyFill').style.height=(sly/max*82)+'%';
+}
+async function changePoints(sign){
+  if(!isLogged||!db){notify('Сначала войдите в учительскую.');return;}
+  const student=document.getElementById('student').value.trim();
+  const reason=document.getElementById('reason').value.trim();
+  const n=Number(document.getElementById('points').value);
+  const house=document.querySelector('input[name="house"]:checked').value;
+  if(!student||!reason||!Number.isSafeInteger(n)||n<1){alert('Заполните все поля корректно.');return;}
+  setBusy(true);
+  const {error}=await db.rpc('record_points',{
+    p_student_name:student,p_house:house,p_points_delta:sign*n,p_reason:reason
+  });
+  setBusy(false);
+  if(error){alert(error.message.includes('Not enough points')?'Нельзя снять больше баллов, чем есть у факультета.':'Не удалось сохранить операцию. Проверьте подключение и права доступа.');console.error(error);return;}
+  document.getElementById('student').value='';document.getElementById('reason').value='';
+  await loadTotals();await renderHistory();notify('Баллы обновлены и сохранены.');
+}
+async function renderHistory(){
+  if(!db||!isLogged)return;
+  const {data,error}=await db.from('point_operations').select('created_at,student_name,house,points_delta,reason').order('created_at',{ascending:false}).limit(40);
+  if(error){console.error(error);return;}
+  const body=document.getElementById('historyRows');body.replaceChildren();
+  (data||[]).forEach(x=>{
+    const tr=document.createElement('tr');
+    const values=[new Date(x.created_at).toLocaleString('ru-RU'),x.student_name,x.house==='gryff'?'Гриффиндор':'Слизерин',(x.points_delta>0?'+':'')+x.points_delta,x.reason];
+    values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+    body.appendChild(tr);
+  });
+  document.getElementById('emptyHistory').style.display=data&&data.length?'none':'block';
+}
+async function start(){
+  if(!db){
+    document.getElementById('loginStatus').textContent='Подключение ещё не настроено. Открой README из архива.';
+    render(0,0);return;
+  }
+  await loadTotals();
+  // Периодическое обновление табло на всех устройствах.
+  pollTimer=setInterval(loadTotals,8000);
+  const {data:{session}}=await db.auth.getSession();
+  if(session){
+    const {data:teacher}=await db.from('teachers').select('user_id').eq('user_id',session.user.id).maybeSingle();
+    if(teacher){currentUser=session.user;isLogged=true;}
+    else await db.auth.signOut();
+  }
+  if(isLogged){show('admin');await renderHistory();}
+  db.auth.onAuthStateChange((_event,session)=>{
+    if(!session){isLogged=false;currentUser=null;if(document.getElementById('adminView').classList.contains('active'))show('board');}
+  });
+}
+start();
+</script>
+</body>
+</html>
